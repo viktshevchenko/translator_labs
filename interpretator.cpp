@@ -1,4 +1,4 @@
-
+// -*- coding: windows-1251 -*-
 #include <iostream>
 #include <fstream>
 #include <string>
