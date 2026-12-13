@@ -1,0 +1,35 @@
+# -------- while --------
+INPUT x, 0;
+while x < 5 {
+    OUTPUT x;
+    ADD x, 1;
+}
+
+# -------- if / else --------
+INPUT n, 7;
+if n > 5 {
+    OUTPUT n;
+} else {
+    INPUT n, 0;
+    OUTPUT n;
+}
+
+# -------- if внутри while (вложенные блоки) --------
+INPUT i, 0;
+while i < 5 {
+    if i == 2 {
+        OUTPUT 200;
+    } else {
+        OUTPUT i;
+    }
+    ADD i, 1;
+}
+
+# -------- сумма 1..10 --------
+INPUT k, 1;
+INPUT sum, 0;
+while k <= 10 {
+    ADD sum, k;
+    ADD k, 1;
+}
+OUTPUT sum;
