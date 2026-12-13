@@ -11,7 +11,7 @@
 class Interpreter {
     std::unordered_map<std::string, long long> vars;
 
-    // Состояние компилятора выражений
+    // РЎРѕСЃС‚РѕСЏРЅРёРµ РєРѕРјРїРёР»СЏС‚РѕСЂР° РІС‹СЂР°Р¶РµРЅРёР№
     struct Token {
         enum Type { NUM, IDENT, OP, LPAREN, RPAREN, END } type;
         std::string text;
@@ -24,7 +24,7 @@ class Interpreter {
     size_t             currentLineNo = 0;
     std::vector<std::string>* tempRecorder = nullptr;
 
-    // Дерево программы
+    // Р”РµСЂРµРІРѕ РїСЂРѕРіСЂР°РјРјС‹
     struct SourceLine {
         size_t no;
         std::string text;
@@ -33,15 +33,15 @@ class Interpreter {
     struct Node {
         enum Kind { SIMPLE, WHILE, IF } kind = SIMPLE;
         size_t lineNo = 0;
-        std::string text;                  // SIMPLE: вся строка; WHILE/IF: условие
-        std::vector<Node> body;            // тело WHILE и then IF
-        std::vector<Node> elseBody;        // тело else
+        std::string text;                  // SIMPLE: РІСЃСЏ СЃС‚СЂРѕРєР°; WHILE/IF: СѓСЃР»РѕРІРёРµ
+        std::vector<Node> body;            // С‚РµР»Рѕ WHILE Рё then IF
+        std::vector<Node> elseBody;        // С‚РµР»Рѕ else
     };
 
     enum StopMode { STOP_NONE, STOP_BRACE, STOP_ELSE };
 
 public:
-    //  Основной цикл
+    //  РћСЃРЅРѕРІРЅРѕР№ С†РёРєР»
     void run(const std::string& filename) {
         std::ifstream file(filename);
         if (!file) throw std::runtime_error("cannot open file: " + filename);
@@ -62,7 +62,7 @@ public:
     }
 
 private:
-    // Утилиты
+    // РЈС‚РёР»РёС‚С‹
     static std::string trim(const std::string& s) {
         size_t a = s.find_first_not_of(" \t\r\n");
         if (a == std::string::npos) return "";
@@ -104,7 +104,7 @@ private:
         return kws.count(op) > 0;
     }
 
-    // Разбор дерева
+    // Р Р°Р·Р±РѕСЂ РґРµСЂРµРІР°
     std::vector<Node> parseBlock(const std::vector<SourceLine>& lines,
         size_t& idx, StopMode mode) {
         std::vector<Node> result;
@@ -173,7 +173,7 @@ private:
         return result;
     }
 
-    // Исполнение дерева
+    // РСЃРїРѕР»РЅРµРЅРёРµ РґРµСЂРµРІР°
     void execBlock(const std::vector<Node>& nodes) {
         for (const auto& n : nodes) execNode(n);
     }
@@ -213,7 +213,7 @@ private:
         }
     }
 
-    // Операнды
+    // РћРїРµСЂР°РЅРґС‹
     long long parseOperand(const std::string& raw, size_t lineNo) {
         std::string t = trim(raw);
         if (t.empty())
@@ -248,7 +248,7 @@ private:
         vars[t] = v;
     }
 
-    // Исполнитель инструкций
+    // РСЃРїРѕР»РЅРёС‚РµР»СЊ РёРЅСЃС‚СЂСѓРєС†РёР№
     void executeLine(const std::string& line, size_t lineNo) {
         if (line.back() != ';')
             throw std::runtime_error("line " + std::to_string(lineNo) +
@@ -329,7 +329,7 @@ private:
         setVariable(op1, res, lineNo);
     }
 
-    // Компилятор выражений
+    // РљРѕРјРїРёР»СЏС‚РѕСЂ РІС‹СЂР°Р¶РµРЅРёР№
     std::string newTemp() {
         while (true) {
             std::string name = "_t" + std::to_string(exprTempCounter++);
@@ -572,7 +572,7 @@ private:
             ": unexpected token '" + tok.text + "'");
     }
 
-    // Compile expression (без присваивания). Возвращает имя результата
+    // Compile expression (Р±РµР· РїСЂРёСЃРІР°РёРІР°РЅРёСЏ). Р’РѕР·РІСЂР°С‰Р°РµС‚ РёРјСЏ СЂРµР·СѓР»СЊС‚Р°С‚Р°
     std::string compileExpr(const std::string& exprStr, size_t lineNo) {
         exprTokens = tokenizeExpr(exprStr, lineNo);
         exprPos = 0;
@@ -627,7 +627,7 @@ private:
         return value;
     }
 
-    // execute expression statement (с '=' или как вывод)
+    // execute expression statement (СЃ '=' РёР»Рё РєР°Рє РІС‹РІРѕРґ)
     void executeExpression(const std::string& body, size_t lineNo) {
         auto savedTokens = std::move(exprTokens);
         size_t savedPos = exprPos;
@@ -643,7 +643,7 @@ private:
         tempRecorder = &created;
 
         try {
-            // 1) ищем присваивание на верхнем уровне
+            // 1) РёС‰РµРј РїСЂРёСЃРІР°РёРІР°РЅРёРµ РЅР° РІРµСЂС…РЅРµРј СѓСЂРѕРІРЅРµ
             std::string lhs;
             std::string exprStr = body;
             bool hasAssign = false;
@@ -671,10 +671,10 @@ private:
                     "line " + std::to_string(lineNo) +
                     ": invalid assignment target '" + lhs + "'");
 
-            // 2) токенизация и разбор
+            // 2) С‚РѕРєРµРЅРёР·Р°С†РёСЏ Рё СЂР°Р·Р±РѕСЂ
             std::string result = compileExpr(exprStr, lineNo);
 
-            // 3) финальная инструкция
+            // 3) С„РёРЅР°Р»СЊРЅР°СЏ РёРЅСЃС‚СЂСѓРєС†РёСЏ
             if (hasAssign) {
                 if (result != lhs)
                     emit("INPUT " + lhs + ", " + result + ";");
@@ -683,7 +683,7 @@ private:
                 emit("OUTPUT " + result + ";");
             }
 
-            // 4) выполняем сгенерированные инструкции
+            // 4) РІС‹РїРѕР»РЅСЏРµРј СЃРіРµРЅРµСЂРёСЂРѕРІР°РЅРЅС‹Рµ РёРЅСЃС‚СЂСѓРєС†РёРё
             for (const auto& ins : exprOutput)
                 executeLine(ins, lineNo);
         }
